@@ -1,0 +1,10 @@
+{
+  "name": "ParkFlow",
+  "short_name": "ParkFlow",
+  "description": "Smart parking, simplified",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F9FAFB",
+  "theme_color": "#2563EB",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
