@@ -1,11 +1,15 @@
-export const toCSV = (rows, cols) =>
-  [cols.map((c) => c.label).join(','),
-   ...rows.map((r) => cols.map((c) => `"${String(c.get(r)).replace(/"/g, '""')}"`).join(','))].join('\n')
+const quote = (value) => `"${String(value).replace(/"/g, '""')}"`
 
-export function downloadCSV(name, text) {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }))
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(a.href)
+export function toCSV(rows, columns) {
+  const header = columns.map((col) => col.label).join(',')
+  const lines = rows.map((row) => columns.map((col) => quote(col.get(row))).join(','))
+  return [header, ...lines].join('\n')
+}
+
+export function downloadCSV(fileName, text) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }))
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(link.href)
 }

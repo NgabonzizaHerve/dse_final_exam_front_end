@@ -1,37 +1,34 @@
 # ParkFlow Frontend
 
-Digital parking management frontend (React + Vite). Uses mock data and React state only. No backend or database.
+Parking management frontend built with React and Vite. It uses mock data and React state only.
 
-**Live URL:** _add your Netlify or Vercel link here after deploying_
-
-## Run
+## Run the project
 ```bash
 npm install
 cp .env.example .env
-npm run dev        # http://localhost:5173
-npm run lint
-npm test
-npm run build
+npm run dev
 ```
 
+## Scripts
+- `npm run dev` start the development server
+- `npm run lint` check the code style
+- `npm test` run the unit tests
+- `npm run build` create the production build
+
 ## Demo accounts (password `Park@123`)
-| Role | Email | Can see |
-|---|---|---|
-| Owner | owner@parkflow.rw | Dashboard, Entry, Sessions, Reports |
-| Manager | manager@parkflow.rw | Dashboard, Entry, Sessions, Reports |
-| Attendant | eric@citylot.rw | Dashboard, Entry, Sessions |
-| Cashier | cashier@parkflow.rw | Dashboard, Sessions, Reports |
+| Role | Email |
+|---|---|
+| Owner | owner@parkflow.rw |
+| Manager | manager@parkflow.rw |
+| Attendant | eric@citylot.rw |
+| Cashier | cashier@parkflow.rw |
 
-## Features
-- Login with email or phone, show/hide password, validation and error messages
-- Dashboard: total, available, occupied, active sessions, 20 slots, filters (all, available, occupied)
-- Vehicle entry: validation, duplicate and occupied-slot prevention, photo preview and removal, entry ticket
-- Active sessions: search by plate or ticket, empty state, Exit button, new vehicles appear automatically
-- Reports: date and lot filters, summary cards, search, CSV export, empty state
-- Responsive (mobile bottom nav, desktop top nav), accessible labels, PWA manifest and metadata
-
-## Structure
-`src/components` reusable UI, `src/pages` screens, `src/context` app state, `src/data` mock data, `src/utils` validation, CSV, formatting (with tests).
-
-## DevOps
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, tests and build on every push. Deploy: connect the repo to Netlify or Vercel (build `npm run build`, output `dist`).
+## Folder structure
+```
+src/
+  components/   reusable UI pieces
+  pages/        Login, Dashboard, VehicleEntry, Sessions, Reports
+  context/      shared app state
+  data/         mock users, lots and sessions
+  utils/        validation, CSV and date helpers
+```

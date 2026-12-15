@@ -12,13 +12,13 @@
 
  RUN  v5.1.2 /home/claude/FirstName_LastName_ParkFlow_Day1
 
- ✓ src/utils/validate.test.js (4 tests) 5ms
+ ✓ src/utils/validate.test.js (4 tests) 6ms
  ✓ src/utils/csv.test.js (1 test) 3ms
 
  Test Files  2 passed (2)
       Tests  5 passed (5)
-   Start at  10:25:56
-   Duration  289ms (import 40%, transform 26%, tests 19%, worker 15%, environment 1%)
+   Start at  10:30:56
+   Duration  311ms (import 39%, transform 24%, tests 20%, worker 16%, environment 1%)
 
 
 ## npm run build
@@ -33,14 +33,6 @@ rendering chunks...
 computing gzip size...
 dist/index.html                   0.91 kB │ gzip:  0.49 kB
 dist/assets/index-LYJu7auj.css    5.32 kB │ gzip:  1.69 kB
-dist/assets/index-CXnDN5gn.js   235.99 kB │ gzip: 73.91 kB
+dist/assets/index-DDltlZLD.js   236.11 kB │ gzip: 73.96 kB
 
-✓ built in 130ms
-
-## Manual test checklist (tick after trying in the browser)
-- [ ] Login: empty fields, wrong password, correct password, show/hide
-- [ ] Dashboard numbers change after registering a vehicle; filters work; occupied slots cannot be clicked
-- [ ] Entry: bad plate, short phone, duplicate plate, occupied slot, photo preview/remove, ticket shown
-- [ ] Sessions: search finds the new vehicle; Exit frees the slot
-- [ ] Reports: filters, search, empty state, CSV downloads
-- [ ] Responsive: 390px, 768px and 1280px in DevTools
+✓ built in 134ms

@@ -7,28 +7,41 @@ import { VEHICLE_TYPES } from '../data/mock'
 import { validateEntry } from '../utils/validate'
 import { fmtDateTime } from '../utils/format'
 
+const emptyForm = { plate: '', type: 'Car', phone: '', slot: '' }
+
 export default function VehicleEntry() {
   const { slots, sessions, register, preSlot, setPreSlot, setPage } = useApp()
-  const [f, setF] = useState({ plate: '', type: 'Car', phone: '', slot: preSlot })
+  const [form, setForm] = useState({ ...emptyForm, slot: preSlot })
   const [photo, setPhoto] = useState(null)
-  const [err, setErr] = useState({})
+  const [errors, setErrors] = useState({})
   const [ticket, setTicket] = useState(null)
-  const set = (k, v) => setF((x) => ({ ...x, [k]: v }))
 
-  const onPhoto = (e) => {
-    const file = e.target.files[0]
+  const updateField = (name, value) => setForm((prev) => ({ ...prev, [name]: value }))
+
+  const handlePhoto = (event) => {
+    const file = event.target.files[0]
     if (!file) return
-    if (!file.type.startsWith('image/')) return setErr((x) => ({ ...x, photo: 'Choose an image file' }))
-    setErr((x) => ({ ...x, photo: undefined }))
+    if (!file.type.startsWith('image/')) {
+      setErrors((prev) => ({ ...prev, photo: 'Choose an image file' }))
+      return
+    }
+    setErrors((prev) => ({ ...prev, photo: undefined }))
     setPhoto(URL.createObjectURL(file))
   }
-  const submit = (e) => {
-    e.preventDefault()
-    const v = validateEntry(f, sessions, slots)
-    setErr(v)
-    if (Object.keys(v).length) return
-    setTicket(register({ ...f, photo }))
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const found = validateEntry(form, sessions, slots)
+    setErrors(found)
+    if (Object.keys(found).length > 0) return
+    setTicket(register({ ...form, photo }))
     setPreSlot('')
+  }
+
+  const registerAnother = () => {
+    setTicket(null)
+    setForm(emptyForm)
+    setPhoto(null)
   }
 
   if (ticket) {
@@ -41,50 +54,83 @@ export default function VehicleEntry() {
         <p className="muted">{fmtDateTime(ticket.entry)}</p>
         <div className="row" style={{ justifyContent: 'center', marginTop: 16 }}>
           <button className="btn" onClick={() => setPage('sessions')}>View session</button>
-          <button className="btn sec" onClick={() => { setTicket(null); setF({ plate: '', type: 'Car', phone: '', slot: '' }); setPhoto(null) }}>Register another</button>
+          <button className="btn sec" onClick={registerAnother}>Register another</button>
         </div>
       </div>
     )
   }
 
-  const count = Object.values(err).filter(Boolean).length
+  const errorCount = Object.values(errors).filter(Boolean).length
+
   return (
-    <form onSubmit={submit} noValidate style={{ maxWidth: 560 }}>
+    <form onSubmit={handleSubmit} noValidate style={{ maxWidth: 560 }}>
       <h1>Vehicle entry</h1>
       <p className="muted" style={{ marginBottom: 16 }}>Register a vehicle and assign a slot</p>
-      {count > 0 && <div className="banner" role="alert">Please fix {count} {count === 1 ? 'error' : 'errors'}</div>}
-      <Field id="plate" label="Vehicle registration number" error={err.plate}>
-        <input id="plate" value={f.plate} onChange={(e) => set('plate', e.target.value.toUpperCase())} placeholder="RAD 000 A" style={{ fontSize: 20 }} />
+
+      {errorCount > 0 && (
+        <div className="banner" role="alert">Please fix {errorCount} {errorCount === 1 ? 'error' : 'errors'}</div>
+      )}
+
+      <Field id="plate" label="Vehicle registration number" error={errors.plate}>
+        <input
+          id="plate"
+          value={form.plate}
+          onChange={(e) => updateField('plate', e.target.value.toUpperCase())}
+          placeholder="RAD 000 A"
+          style={{ fontSize: 20 }}
+        />
       </Field>
-      <Field id="type" label="Vehicle type" error={err.type}>
+
+      <Field id="type" label="Vehicle type" error={errors.type}>
         <div className="row" role="group" aria-label="Vehicle type">
-          {VEHICLE_TYPES.map((t) => (
-            <button key={t} type="button" className={'chip' + (f.type === t ? ' on' : '')} aria-pressed={f.type === t} onClick={() => set('type', t)}>{t}</button>
+          {VEHICLE_TYPES.map((type) => (
+            <button
+              key={type}
+              type="button"
+              className={'chip' + (form.type === type ? ' on' : '')}
+              aria-pressed={form.type === type}
+              onClick={() => updateField('type', type)}
+            >
+              {type}
+            </button>
           ))}
         </div>
       </Field>
-      <Field id="phone" label="Customer phone number (optional)" error={err.phone}>
-        <input id="phone" type="tel" inputMode="numeric" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+250 78X XXX XXX" />
+
+      <Field id="phone" label="Customer phone number (optional)" error={errors.phone}>
+        <input
+          id="phone"
+          type="tel"
+          inputMode="numeric"
+          value={form.phone}
+          onChange={(e) => updateField('phone', e.target.value)}
+          placeholder="+250 78X XXX XXX"
+        />
       </Field>
-      <Field id="slot" label={`Parking slot${f.slot ? `: ${f.slot}` : ''}`} error={err.slot}>
+
+      <Field id="slot" label={`Parking slot${form.slot ? `: ${form.slot}` : ''}`} error={errors.slot}>
         <SlotLegend />
         <div className="slots">
-          {slots.map((s) => <SlotTile key={s.id} slot={s} selected={f.slot === s.id} onClick={() => set('slot', s.id)} />)}
+          {slots.map((slot) => (
+            <SlotTile key={slot.id} slot={slot} selected={form.slot === slot.id} onClick={() => updateField('slot', slot.id)} />
+          ))}
         </div>
       </Field>
-      <Field id="photo" label="Vehicle photo" error={err.photo}>
+
+      <Field id="photo" label="Vehicle photo" error={errors.photo}>
         <div className="photo">
           {photo ? <img src={photo} alt="Vehicle preview" /> : <div className="thumb" aria-hidden="true">📷</div>}
           <label className="btn sec" style={{ display: 'inline-grid', placeItems: 'center' }}>
             {photo ? 'Retake photo' : 'Take or choose photo'}
-            <input id="photo" type="file" accept="image/*" capture="environment" onChange={onPhoto} hidden />
+            <input id="photo" type="file" accept="image/*" capture="environment" onChange={handlePhoto} hidden />
           </label>
           {photo && <button type="button" className="btn danger sm" onClick={() => setPhoto(null)}>Remove</button>}
         </div>
       </Field>
+
       <div className="row">
         <button type="button" className="btn ghost" onClick={() => setPage('dashboard')}>Cancel</button>
-        <button className="btn" style={{ flex: 1 }}>Register Vehicle{f.slot ? ` in ${f.slot}` : ''}</button>
+        <button className="btn" style={{ flex: 1 }}>Register Vehicle{form.slot ? ` in ${form.slot}` : ''}</button>
       </div>
     </form>
   )

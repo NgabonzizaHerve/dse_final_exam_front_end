@@ -6,20 +6,31 @@ import { isEmailOrPhone } from '../utils/validate'
 
 export default function Login() {
   const { login } = useApp()
-  const [id, setId] = useState('')
-  const [pw, setPw] = useState('')
-  const [show, setShow] = useState(false)
-  const [err, setErr] = useState({})
+  const [identifier, setIdentifier] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [errors, setErrors] = useState({})
 
-  const submit = (e) => {
-    e.preventDefault()
-    const x = {}
-    if (!id.trim()) x.id = 'This field is required.'
-    else if (!isEmailOrPhone(id)) x.id = 'Enter a valid email or phone number.'
-    if (!pw) x.pw = 'This field is required.'
-    else if (pw.length < 6) x.pw = 'Password must be at least 6 characters.'
-    if (!x.id && !x.pw && !login(id, pw)) x.form = 'Incorrect email or password. Try again.'
-    setErr(x)
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const found = {}
+
+    if (!identifier.trim()) found.identifier = 'This field is required.'
+    else if (!isEmailOrPhone(identifier)) found.identifier = 'Enter a valid email or phone number.'
+
+    if (!password) found.password = 'This field is required.'
+    else if (password.length < 6) found.password = 'Password must be at least 6 characters.'
+
+    if (!found.identifier && !found.password && !login(identifier, password)) {
+      found.form = 'Incorrect email or password. Try again.'
+    }
+    setErrors(found)
+  }
+
+  const fillDemo = (user) => {
+    setIdentifier(user.email)
+    setPassword(user.password)
+    setErrors({})
   }
 
   return (
@@ -27,24 +38,40 @@ export default function Login() {
       <div className="brand"><span className="logo">P</span>ParkFlow</div>
       <h1>Welcome back</h1>
       <p className="muted" style={{ marginBottom: 16 }}>Sign in to manage your lot</p>
-      <form onSubmit={submit} noValidate className="card">
-        {err.form && <div className="banner" role="alert">{err.form}</div>}
-        <Field id="id" label="Email or phone number" error={err.id}>
-          <input id="id" value={id} onChange={(e) => setId(e.target.value)} placeholder="eric@citylot.rw or +250 78X XXX XXX" autoComplete="username" />
+
+      <form onSubmit={handleSubmit} noValidate className="card">
+        {errors.form && <div className="banner" role="alert">{errors.form}</div>}
+        <Field id="identifier" label="Email or phone number" error={errors.identifier}>
+          <input
+            id="identifier"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            placeholder="eric@citylot.rw or +250 78X XXX XXX"
+            autoComplete="username"
+          />
         </Field>
-        <Field id="pw" label="Password" error={err.pw}>
+        <Field id="password" label="Password" error={errors.password}>
           <div className="pw">
-            <input id="pw" type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
-            <button type="button" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
+            <button type="button" onClick={() => setShowPassword(!showPassword)} aria-pressed={showPassword}>
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
           </div>
         </Field>
         <button className="btn" style={{ width: '100%', minHeight: 52 }}>Log in</button>
       </form>
+
       <div className="card" style={{ marginTop: 16 }}>
         <small>Demo accounts (password Park@123). Tap to fill:</small>
         <div className="row" style={{ marginTop: 8 }}>
-          {USERS.map((u) => (
-            <button key={u.role} type="button" className="chip" onClick={() => { setId(u.email); setPw(u.password); setErr({}) }}>{u.role}</button>
+          {USERS.map((user) => (
+            <button key={user.role} type="button" className="chip" onClick={() => fillDemo(user)}>{user.role}</button>
           ))}
         </div>
       </div>
